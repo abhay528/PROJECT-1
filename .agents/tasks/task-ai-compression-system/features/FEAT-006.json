@@ -2,7 +2,7 @@
   "id": "FEAT-006",
   "type": "feat",
   "description": "Write comprehensive pytest test suite covering algorithms, ML pipeline, API endpoints, and file analysis utilities. All tests must be executable and pass.",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Write tests/__init__.py (empty)",
     "Write tests/conftest.py: Shared fixtures including sample text bytes, sample binary bytes, sample high-entropy bytes (random), sample repetitive bytes, a FastAPI TestClient fixture, temp file fixture.",
