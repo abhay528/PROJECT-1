@@ -2,7 +2,7 @@
   "id": "FEAT-002",
   "type": "feat",
   "description": "Implement all compression algorithm modules: abstract base class, custom Huffman coding (full DSA with min-heap), custom LZW, and wrappers for DEFLATE/zlib, LZMA, Brotli, and Zstandard.",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Write backend/app/algorithms/base.py: Abstract BaseCompressor with abstract methods compress(data: bytes) -> bytes and decompress(data: bytes) -> bytes, plus a name property and optional compress_with_stats() that returns (compressed_bytes, stats_dict)",
     "Write backend/app/algorithms/huffman.py: Full custom Huffman coding. Build frequency table from byte counts, build min-heap of HuffmanNode objects (using heapq), build tree by merging nodes, generate codebook (byte -> bit-string), encode data as bit stream, prepend serialized codebook header (JSON or struct-packed), implement decompress() that reads header then decodes bit stream. Handle edge cases: single unique byte, empty input.",
