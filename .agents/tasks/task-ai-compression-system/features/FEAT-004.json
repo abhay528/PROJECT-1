@@ -2,7 +2,7 @@
   "id": "FEAT-004",
   "type": "feat",
   "description": "Implement the FastAPI backend: config, security validation, file service, compression orchestration service, Pydantic schemas, API routes, and main app entry point.",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Write backend/app/core/config.py: Settings class using pydantic-settings BaseSettings. Fields: MAX_FILE_SIZE_MB=50, UPLOAD_DIR='./uploads', MODEL_PATH='./backend/app/ml/model/compressor_model.joblib', DEBUG=False, ALLOWED_EXTENSIONS (set of common extensions), APP_TITLE, APP_VERSION. Load from .env file if present. Export settings singleton.",
     "Write backend/app/core/security.py: FileValidator class with: validate_file_size(size_bytes, max_mb) -> raises HTTPException if too large, sanitize_filename(filename) -> safe filename (no path traversal, alphanumeric+dot+hyphen+underscore only), validate_extension(filename) -> bool, detect_file_type(data: bytes) -> str using magic bytes (check first 8 bytes for common signatures: PDF %PDF, PNG \\x89PNG, ZIP PK, GZIP \\x1f\\x8b, JPEG \\xff\\xd8, etc. fall back to 'text' if high printable ratio, else 'binary').",
