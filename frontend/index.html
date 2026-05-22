@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Compression System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-compress-arrows-alt"></i>
+                <div class="logo-text">
+                    <h1>AI Compression System</h1>
+                    <p class="subtitle">Intelligent file compression powered by machine learning</p>
+                </div>
+            </div>
+            <button class="dark-mode-toggle" id="dark-mode-toggle" aria-label="Toggle dark mode">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="upload-zone">
+            <div class="drop-area" id="drop-area">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <h2>Drop your file here</h2>
+                <p class="drop-text">or click to browse</p>
+                <input type="file" id="file-input" hidden>
+                <p class="supported-formats">All file types supported</p>
+            </div>
+        </section>
+
+        <section class="file-info hidden" id="file-info">
+            <div class="file-info-content">
+                <i class="fas fa-file file-icon"></i>
+                <div class="file-details">
+                    <span class="file-name" id="file-name"></span>
+                    <span class="file-size" id="file-size"></span>
+                </div>
+                <button class="btn-clear" id="btn-clear" aria-label="Clear file">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </section>
+
+        <section class="analysis-panel hidden" id="analysis-panel">
+            <div class="card">
+                <h3 class="card-title"><i class="fas fa-microscope"></i> File Analysis</h3>
+                <div class="analysis-grid">
+                    <div class="stat-item">
+                        <span class="stat-label">File Type</span>
+                        <span class="stat-value badge" id="stat-file-type">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Shannon Entropy</span>
+                        <div class="entropy-bar-container">
+                            <div class="entropy-bar" id="entropy-bar">
+                                <div class="entropy-fill"></div>
+                            </div>
+                            <span class="entropy-value" id="entropy-value">0 / 8</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Compressibility Score</span>
+                        <div class="gauge-container">
+                            <span class="gauge-value" id="stat-compressibility">-</span>
+                        </div>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Printable Characters</span>
+                        <span class="stat-value" id="stat-printable">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Unique Bytes</span>
+                        <span class="stat-value" id="stat-unique-bytes">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Predicted Algorithm</span>
+                        <span class="stat-value badge badge-primary" id="stat-algorithm">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Confidence</span>
+                        <span class="stat-value" id="stat-confidence">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Entropy Level</span>
+                        <span class="stat-value badge" id="stat-entropy-level">-</span>
+                    </div>
+                </div>
+                <div class="action-row">
+                    <button class="btn-primary" id="btn-compress">
+                        <i class="fas fa-compress"></i> Compress Now
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="progress-section hidden" id="progress-section">
+            <div class="card">
+                <h3 class="card-title"><i class="fas fa-cog fa-spin"></i> Compressing...</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <p class="progress-status" id="progress-status">Processing your file...</p>
+            </div>
+        </section>
+
+        <section class="results-panel hidden" id="results-panel">
+            <div class="card">
+                <h3 class="card-title"><i class="fas fa-chart-bar"></i> Compression Results</h3>
+                <div class="comparison-view">
+                    <div class="size-block original">
+                        <span class="size-label">Original</span>
+                        <span class="size-value" id="result-original-size">-</span>
+                    </div>
+                    <div class="comparison-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                    <div class="size-block compressed">
+                        <span class="size-label">Compressed</span>
+                        <span class="size-value" id="result-compressed-size">-</span>
+                    </div>
+                </div>
+                <div class="ratio-display">
+                    <span class="compression-ratio" id="result-ratio">-</span>
+                    <span class="ratio-label">compression ratio</span>
+                </div>
+                <div class="results-grid">
+                    <div class="result-item">
+                        <span class="result-label">Algorithm Used</span>
+                        <span class="result-value badge badge-primary" id="result-algorithm">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Time Taken</span>
+                        <span class="result-value" id="result-time">-</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Space Saved</span>
+                        <span class="result-value" id="result-space-saved">-</span>
+                    </div>
+                </div>
+                <div class="action-row">
+                    <button class="btn-download" id="btn-download">
+                        <i class="fas fa-download"></i> Download Compressed File
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Built with <i class="fas fa-heart"></i> using FastAPI + scikit-learn &copy; 2024</p>
+    </footer>
+
+    <div class="toast-container" id="toast-container"></div>
+</body>
+</html>
