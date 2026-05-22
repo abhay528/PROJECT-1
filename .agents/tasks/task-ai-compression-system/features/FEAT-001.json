@@ -1,0 +1,25 @@
+{
+  "id": "FEAT-001",
+  "type": "chore",
+  "description": "Project scaffolding: create all directories, requirements.txt, .env.example, .gitignore, and install all dependencies. Verify pip install succeeds.",
+  "status": "in_progress",
+  "steps": [
+    "Create full directory tree: backend/app/__init__.py, backend/app/api/__init__.py, backend/app/api/routes/__init__.py, backend/app/core/__init__.py, backend/app/algorithms/__init__.py, backend/app/ml/__init__.py, backend/app/ml/model/.gitkeep, backend/app/services/__init__.py, backend/app/models/__init__.py, frontend/, tests/__init__.py, scripts/",
+    "Write requirements.txt with: fastapi>=0.104.0, uvicorn[standard]>=0.24.0, python-multipart>=0.0.6, pydantic>=2.5.0, pydantic-settings>=2.1.0, scikit-learn>=1.3.0, numpy>=1.24.0, joblib>=1.3.0, brotli>=1.1.0, zstandard>=0.22.0, httpx>=0.25.0, pytest>=7.4.0, pytest-asyncio>=0.23.0, aiofiles>=23.2.1, python-magic>=0.4.27",
+    "Write .env.example with MAX_FILE_SIZE_MB=50, UPLOAD_DIR=./uploads, MODEL_PATH=./backend/app/ml/model/compressor_model.joblib, DEBUG=false",
+    "Write .gitignore covering __pycache__, *.pyc, .env, uploads/, *.joblib (but not the tracked one), .pytest_cache, dist/, build/",
+    "Run pip install -r requirements.txt and confirm success"
+  ],
+  "acceptance_criteria": [
+    "requirements.txt exists with all required packages listed",
+    "pip install -r requirements.txt completes without errors",
+    "All __init__.py files exist in required directories",
+    ".env.example exists with correct keys"
+  ],
+  "verification": [
+    "pip install -r /projects/sandbox/PROJECT-1/requirements.txt",
+    "python3 -c \"import fastapi, sklearn, brotli, zstandard, joblib; print('All imports OK')\""
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

@@ -1,0 +1,26 @@
+{
+  "id": "FEAT-006",
+  "type": "feat",
+  "description": "Write comprehensive pytest test suite covering algorithms, ML pipeline, API endpoints, and file analysis utilities. All tests must be executable and pass.",
+  "status": "pending",
+  "steps": [
+    "Write tests/__init__.py (empty)",
+    "Write tests/conftest.py: Shared fixtures including sample text bytes, sample binary bytes, sample high-entropy bytes (random), sample repetitive bytes, a FastAPI TestClient fixture, temp file fixture.",
+    "Write tests/test_algorithms.py: Roundtrip test for each of the 6 algorithms - compress then decompress returns original data. Test with: short text, longer text (1KB+), binary data, single-byte repeated, empty bytes edge case (skip if algorithm doesn't support 0-length). Test that compressed output is smaller than input for repetitive data. Test that all algorithms are in ALGORITHM_REGISTRY.",
+    "Write tests/test_ml.py: Test FileFeatureExtractor.extract returns dict with all expected keys (shannon_entropy, printable_char_ratio, null_byte_ratio, unique_byte_count, log_file_size, compressibility_score). Test entropy value is between 0-8. Test entropy of all-zeros data is 0. Test entropy of random data is near 8. Test that predictor returns valid algorithm name. Test predictor fallback works when model file is missing.",
+    "Write tests/test_api.py: Using FastAPI TestClient: test GET /api/health returns 200 with status ok. Test POST /api/analyze with text file returns valid analysis JSON with correct keys. Test POST /api/compress with text file returns 200 with file attachment. Test that oversized file is rejected (mock the size limit to small value for test). Test that X-Compression-Stats header is present and parseable.",
+    "Write tests/test_file_analysis.py: Test entropy calculation for known inputs (all-same-byte = 0, uniform random ~8). Test file type detection via magic bytes (PDF signature returns 'pdf', PNG signature returns 'png', plain ASCII returns 'text'). Test filename sanitization (removes ../,  special chars, preserves extension). Test compressibility_score is reasonable (high for low-entropy, low for high-entropy)."
+  ],
+  "acceptance_criteria": [
+    "python3 -m pytest tests/ -v runs with 0 failures",
+    "At least 20 individual test functions exist across all test files",
+    "Algorithm roundtrip tests cover all 6 algorithms",
+    "API tests use TestClient and test both success and error paths",
+    "ML tests verify feature extraction output structure and value ranges"
+  ],
+  "verification": [
+    "python3 -m pytest /projects/sandbox/PROJECT-1/tests/ -v --tb=short"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

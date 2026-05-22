@@ -1,0 +1,31 @@
+{
+  "id": "FEAT-004",
+  "type": "feat",
+  "description": "Implement the FastAPI backend: config, security validation, file service, compression orchestration service, Pydantic schemas, API routes, and main app entry point.",
+  "status": "pending",
+  "steps": [
+    "Write backend/app/core/config.py: Settings class using pydantic-settings BaseSettings. Fields: MAX_FILE_SIZE_MB=50, UPLOAD_DIR='./uploads', MODEL_PATH='./backend/app/ml/model/compressor_model.joblib', DEBUG=False, ALLOWED_EXTENSIONS (set of common extensions), APP_TITLE, APP_VERSION. Load from .env file if present. Export settings singleton.",
+    "Write backend/app/core/security.py: FileValidator class with: validate_file_size(size_bytes, max_mb) -> raises HTTPException if too large, sanitize_filename(filename) -> safe filename (no path traversal, alphanumeric+dot+hyphen+underscore only), validate_extension(filename) -> bool, detect_file_type(data: bytes) -> str using magic bytes (check first 8 bytes for common signatures: PDF %PDF, PNG \\x89PNG, ZIP PK, GZIP \\x1f\\x8b, JPEG \\xff\\xd8, etc. fall back to 'text' if high printable ratio, else 'binary').",
+    "Write backend/app/models/schemas.py: Pydantic v2 models: CompressionRequest (filename, algorithm_hint optional), CompressionStats (original_size, compressed_size, compression_ratio, space_saved_bytes, space_saved_percent, algorithm_used, time_taken_ms, predicted_algorithm, confidence), CompressionResponse (filename, stats: CompressionStats, success: bool), AnalysisResult (filename, file_type, file_size, shannon_entropy, compressibility_score, printable_char_ratio, null_byte_ratio, unique_byte_count, predicted_algorithm, confidence, algorithm_probabilities: dict, entropy_level: str, is_compressible: bool).",
+    "Write backend/app/services/file_service.py: FileService class with async methods: save_temp_file(data: bytes, filename: str) -> Path, read_file(path: Path) -> bytes, cleanup_file(path: Path), get_safe_download_filename(original: str, algorithm: str) -> str (appends .compressed extension).",
+    "Write backend/app/services/compression_service.py: CompressionService class. Method analyze_file(data: bytes, filename: str) -> AnalysisResult: extract features, predict algorithm, return full analysis. Method compress_file(data: bytes, filename: str, algorithm_hint: str | None) -> tuple[bytes, CompressionStats]: extract features, predict best algorithm, run the predicted algorithm, also run a quick comparison with 1-2 alternatives if file is small enough, pick best actual ratio, return compressed bytes and full stats. Use time.perf_counter for timing. Handle errors gracefully.",
+    "Write backend/app/api/routes/analyze.py: POST /api/analyze endpoint. Accept UploadFile. Validate file size and filename. Call compression_service.analyze_file(). Return AnalysisResult JSON. Include proper error handling with HTTPException.",
+    "Write backend/app/api/routes/compress.py: POST /api/compress endpoint. Accept UploadFile + optional Form field algorithm_hint. Validate file. Call compression_service.compress_file(). Return FileResponse with compressed bytes as download, with X-Compression-Stats header containing JSON stats. Also add GET /api/compress/stats/{job_id} pattern as a bonus if feasible, but the synchronous single-endpoint pattern is sufficient.",
+    "Write backend/app/api/__init__.py and backend/app/api/routes/__init__.py with router aggregation.",
+    "Write backend/app/main.py: Create FastAPI app with title, description, version. Add CORSMiddleware (allow all origins in dev). Add request size limit middleware. Mount /frontend as StaticFiles from frontend/ directory. Mount /api router. Add startup event to load the ML model (predictor.load_model()). Add / route that returns the frontend index.html. Add health check GET /api/health endpoint returning {status: ok, version}."
+  ],
+  "acceptance_criteria": [
+    "uvicorn backend.app.main:app starts without import errors",
+    "GET /api/health returns {status: 'ok'}",
+    "POST /api/analyze with a text file returns valid AnalysisResult JSON",
+    "POST /api/compress with a text file returns a downloadable compressed file",
+    "File size validation rejects files over the limit",
+    "Filename sanitization prevents path traversal"
+  ],
+  "verification": [
+    "python3 -c \"import sys; sys.path.insert(0, '/projects/sandbox/PROJECT-1'); from backend.app.main import app; print('App created OK:', app.title)\"",
+    "python3 -m pytest /projects/sandbox/PROJECT-1/tests/test_api.py -v"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

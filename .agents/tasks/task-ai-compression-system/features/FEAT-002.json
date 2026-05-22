@@ -1,0 +1,29 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Implement all compression algorithm modules: abstract base class, custom Huffman coding (full DSA with min-heap), custom LZW, and wrappers for DEFLATE/zlib, LZMA, Brotli, and Zstandard.",
+  "status": "pending",
+  "steps": [
+    "Write backend/app/algorithms/base.py: Abstract BaseCompressor with abstract methods compress(data: bytes) -> bytes and decompress(data: bytes) -> bytes, plus a name property and optional compress_with_stats() that returns (compressed_bytes, stats_dict)",
+    "Write backend/app/algorithms/huffman.py: Full custom Huffman coding. Build frequency table from byte counts, build min-heap of HuffmanNode objects (using heapq), build tree by merging nodes, generate codebook (byte -> bit-string), encode data as bit stream, prepend serialized codebook header (JSON or struct-packed), implement decompress() that reads header then decodes bit stream. Handle edge cases: single unique byte, empty input.",
+    "Write backend/app/algorithms/lzw.py: Full custom LZW on bytes. Initialize dictionary with all 256 single-byte sequences, encode using growing dictionary, output code integers packed as bytes (use 12-bit or variable-width codes). Implement decompress() with matching decoder dictionary. Handle edge cases properly.",
+    "Write backend/app/algorithms/deflate.py: Wrapper around Python zlib.compress/zlib.decompress with configurable level (default 6). Expose compress()/decompress() interface matching base class.",
+    "Write backend/app/algorithms/lzma_comp.py: Wrapper around Python lzma module (lzma.compress/lzma.decompress). Expose compress()/decompress() interface.",
+    "Write backend/app/algorithms/brotli_comp.py: Wrapper around brotli package (brotli.compress/brotli.decompress). Expose compress()/decompress() interface.",
+    "Write backend/app/algorithms/zstd_comp.py: Wrapper around zstandard package (zstd.ZstdCompressor/ZstdDecompressor). Expose compress()/decompress() interface.",
+    "Update backend/app/algorithms/__init__.py to export all compressors and a ALGORITHM_REGISTRY dict mapping name strings to compressor instances: {'huffman': HuffmanCompressor(), 'lzw': LZWCompressor(), 'deflate': DeflateCompressor(), 'lzma': LZMACompressor(), 'brotli': BrotliCompressor(), 'zstd': ZstdCompressor()}"
+  ],
+  "acceptance_criteria": [
+    "All 6 compressor classes implement BaseCompressor interface",
+    "HuffmanCompressor.decompress(HuffmanCompressor.compress(data)) == data for arbitrary bytes",
+    "LZWCompressor.decompress(LZWCompressor.compress(data)) == data for arbitrary bytes",
+    "All wrapper compressors round-trip correctly",
+    "ALGORITHM_REGISTRY dict is importable from backend.app.algorithms"
+  ],
+  "verification": [
+    "python3 -c \"import sys; sys.path.insert(0, '/projects/sandbox/PROJECT-1'); from backend.app.algorithms import ALGORITHM_REGISTRY; data = b'hello world this is a test ' * 100; [print(name, 'OK') for name, c in ALGORITHM_REGISTRY.items() if c.decompress(c.compress(data)) == data]\"",
+    "python3 -m pytest /projects/sandbox/PROJECT-1/tests/test_algorithms.py -v"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

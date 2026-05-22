@@ -1,0 +1,22 @@
+{
+  "id": "FEAT-007",
+  "type": "docs",
+  "description": "Write comprehensive README.md with project overview, architecture, setup instructions, API docs, testing instructions, configuration, optimization suggestions, and future improvements.",
+  "status": "pending",
+  "steps": [
+    "Write README.md at project root with these sections: 1) Project Title and Overview (what it does, key features), 2) Architecture (ASCII diagram showing: Frontend -> FastAPI -> [FileValidator -> FeatureExtractor -> MLPredictor -> CompressionAlgorithms] -> Response), 3) Technology Stack (list all techs), 4) Folder Structure (tree diagram matching actual implementation), 5) Prerequisites (Python 3.9+, pip), 6) Installation (step by step: clone, pip install, train model), 7) How to Run (uvicorn command, access URL), 8) API Documentation (endpoints with request/response examples), 9) Frontend Usage (screenshots description, features), 10) Testing (pytest command, what each test file covers), 11) Configuration (.env variables table), 12) DSA Algorithms Explained (brief explanation of Huffman and LZW custom implementations), 13) ML Model Details (features used, how training works, accuracy expectations), 14) Optimization Suggestions (caching, async workers, streaming for large files, model improvement), 15) Future Improvements (multi-file batch, archive support, streaming compression, model retraining on real data, comparison dashboard, CLI tool)"
+  ],
+  "acceptance_criteria": [
+    "README.md exists at project root",
+    "Contains all 15 sections listed",
+    "Installation instructions are accurate and complete",
+    "API examples match actual endpoint paths and response formats",
+    "Has ASCII architecture diagram"
+  ],
+  "verification": [
+    "wc -l /projects/sandbox/PROJECT-1/README.md",
+    "python3 -c \"with open('/projects/sandbox/PROJECT-1/README.md') as f: content = f.read(); sections = ['Architecture', 'Installation', 'API Documentation', 'Testing', 'Future']; missing = [s for s in sections if s not in content]; print('Missing sections:', missing) if missing else print('All key sections present')\""
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
