@@ -2,7 +2,7 @@
   "id": "FEAT-003",
   "type": "feat",
   "description": "Implement the ML pipeline: feature extraction from file bytes, model training on synthetic data, and predictor that loads the saved model and predicts best compression algorithm.",
-  "status": "pending",
+  "status": "in_progress",
   "steps": [
     "Write backend/app/ml/feature_extractor.py: FileFeatureExtractor class with extract(data: bytes) -> dict method that computes: shannon_entropy (float 0-8), byte_frequency (256-element normalized histogram), log_file_size (log10 of len(data)+1), null_byte_ratio (count of 0x00 / total), printable_char_ratio (count of ASCII 32-126 / total), unique_byte_count (int 0-256), top_n_byte_freqs (top 16 frequencies sorted descending), compressibility_score (heuristic: 8 - entropy, clamped 0-8). Return both raw dict and flat numpy feature vector for ML.",
     "Write backend/app/ml/trainer.py: ModelTrainer class that generates synthetic training data. Create representative feature vectors for: text files (high printable ratio ~0.9, entropy 4-5, label deflate or lzma), source code (high printable ~0.95, entropy 4.5-5.5, label brotli), already-compressed/binary (entropy 7.5-8.0, label zstd), repetitive binary (entropy 1-3, label huffman or lzw), log files (high printable, repetitive patterns, label zstd), generic binary (entropy 5-7, label lzma). Generate 200+ samples per category with gaussian noise. Train RandomForestClassifier(n_estimators=100, random_state=42). Save model to backend/app/ml/model/compressor_model.joblib using joblib.dump. Also save feature column names list as compressor_features.json alongside model.",
