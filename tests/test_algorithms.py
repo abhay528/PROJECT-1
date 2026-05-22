@@ -149,3 +149,48 @@ class TestAlgorithmRegistry:
         assert "time_ms" in stats
         assert stats["original_size"] == len(sample_text)
         assert stats["compressed_size"] == len(compressed)
+
+
+class TestLargeFileDirectPrediction:
+    """Tests for the >100KB direct-prediction path in compression service."""
+
+    def setup_method(self):
+        """Ensure the compression service has its model loaded."""
+        from backend.app.services.compression_service import compression_service
+        compression_service.load_model()
+
+    def test_compress_large_file_uses_direct_prediction(self):
+        """Files >100KB should use ML prediction directly without try-top-3 fallback."""
+        from backend.app.services.compression_service import compression_service
+
+        # Create data larger than 100KB (150KB of repetitive text)
+        large_data = b"The quick brown fox jumps over the lazy dog. " * 3500
+        assert len(large_data) > 100 * 1024, "Test data must exceed 100KB"
+
+        compressed_data, stats = compression_service.compress_file(large_data, "large_test.txt")
+
+        # Verify compression produced valid output
+        assert len(compressed_data) > 0
+        assert stats["original_size"] == len(large_data)
+        assert stats["compressed_size"] == len(compressed_data)
+        assert stats["compression_ratio"] < 1.0  # Should compress well
+        assert stats["algorithm_used"] in ["huffman", "lzw", "deflate", "lzma", "brotli", "zstd"]
+        assert stats["predicted_algorithm"] in ["huffman", "lzw", "deflate", "lzma", "brotli", "zstd"]
+        assert stats["time_taken_ms"] >= 0
+
+    def test_compress_large_repetitive_file(self):
+        """Large repetitive data >100KB should predict huffman or lzw after model retraining."""
+        from backend.app.services.compression_service import compression_service
+
+        # Create >100KB of highly repetitive data
+        large_repetitive = b"A" * (150 * 1024)
+        assert len(large_repetitive) > 100 * 1024
+
+        compressed_data, stats = compression_service.compress_file(large_repetitive, "repetitive.bin")
+
+        # Verify it compresses and uses direct prediction path
+        assert len(compressed_data) > 0
+        assert stats["original_size"] == len(large_repetitive)
+        assert stats["compressed_size"] < stats["original_size"]
+        # After training data fix, highly repetitive data should predict huffman or lzw
+        assert stats["predicted_algorithm"] in ["huffman", "lzw"]

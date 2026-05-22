@@ -43,6 +43,7 @@ class ModelTrainer:
             self._generate_text_samples,
             self._generate_source_code_samples,
             self._generate_highly_repetitive_samples,
+            self._generate_extreme_repetitive_samples,
             self._generate_structured_binary_samples,
             self._generate_log_file_samples,
             self._generate_already_compressed_samples,
@@ -162,6 +163,33 @@ class ModelTrainer:
             X.append(vector)
             # Split between huffman (very skewed) and lzw (repeated patterns)
             if entropy < 1.5:
+                labels.append('huffman')
+            else:
+                labels.append('lzw')
+        return np.array(X), labels
+
+    def _generate_extreme_repetitive_samples(self, n, rng):
+        """Extreme repetitive data (single-byte or near-single-byte files) - huffman or lzw.
+
+        Covers the gap where entropy is near 0.0 with high printable ratio,
+        representing files like repeated ASCII characters (e.g., 'AAAA...').
+        """
+        X = []
+        labels = []
+        for i in range(n):
+            # Very low entropy: 0.0 to 0.5
+            entropy = rng.uniform(0.0, 0.5)
+            log_size = rng.uniform(2.0, 7.0)  # Cover both small and large files
+            null_ratio = rng.uniform(0, 0.05)
+            # High printable ratio - repeated ASCII characters
+            printable_ratio = rng.uniform(0.8, 1.0)
+            unique_count = rng.randint(1, 5)
+            vector = self._make_feature_vector(
+                entropy, log_size, null_ratio, printable_ratio, unique_count, rng
+            )
+            X.append(vector)
+            # Near-zero entropy with very few unique bytes -> huffman
+            if unique_count <= 2:
                 labels.append('huffman')
             else:
                 labels.append('lzw')

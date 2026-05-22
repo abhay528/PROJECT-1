@@ -12,12 +12,6 @@ class Settings(BaseSettings):
     DEBUG: bool = False
     APP_TITLE: str = "AI Compression System"
     APP_VERSION: str = "1.0.0"
-    ALLOWED_EXTENSIONS: set = {
-        ".txt", ".csv", ".json", ".xml", ".html", ".py", ".js", ".css",
-        ".log", ".md", ".pdf", ".png", ".jpg", ".jpeg", ".gif", ".bmp",
-        ".zip", ".tar", ".gz", ".mp3", ".mp4", ".wav", ".doc", ".docx",
-        ".xls", ".xlsx", ".ppt", ".pptx", ".bin", ".dat", ".exe", ".dll", ".so",
-    }
 
     class Config:
         env_file = ".env"

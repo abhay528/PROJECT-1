@@ -3,8 +3,6 @@
 import os
 import re
 
-from backend.app.core.config import settings
-
 
 class FileValidator:
     """Validates and sanitizes uploaded files."""
@@ -53,20 +51,6 @@ class FileValidator:
             filename = "unnamed_file"
 
         return filename
-
-    def validate_extension(self, filename: str) -> bool:
-        """Check if file extension is in the allowed list.
-
-        Args:
-            filename: Filename to check.
-
-        Returns:
-            True if extension is allowed or no restrictions, False otherwise.
-        """
-        _, ext = os.path.splitext(filename)
-        if not ext:
-            return True
-        return ext.lower() in settings.ALLOWED_EXTENSIONS
 
     def detect_file_type(self, data: bytes) -> str:
         """Detect file type using magic bytes.
